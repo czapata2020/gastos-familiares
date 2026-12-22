@@ -48,6 +48,10 @@ export interface Concepto {
   activo: boolean
   /** Primer mes (YYYY-MM) en que aplica. null = desde siempre. */
   desde: string | null
+  /** Monto automático: de dónde sale (ej. "mis-gastos:hipoteca"). null = el monto se escribe a mano. */
+  fuente?: string | null
+  /** Solo en memoria: el monto que trajo la fuente para el mes que se está viendo (ya incluye la cuota doble). */
+  montoMes?: number | null
   /** Último mes (YYYY-MM), ej. la última cuota. Después deja de aparecer. null = sin fin. */
   hasta: string | null
 }
@@ -84,6 +88,8 @@ export interface FilaMes {
   categoria: Categoria
   tipo: TipoConcepto
   montoSugerido: number | null
+  /** El monto sugerido viene de Mis gastos (fuente de la verdad), no del monto de referencia. */
+  montoAutomatico: boolean
   esCuotaDoble: boolean
   diaVencimiento: number | null
   /** Con asignación automática: a quién le toca este recurrente (si no está fijado). */

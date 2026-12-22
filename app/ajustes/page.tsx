@@ -241,6 +241,7 @@ function SeccionConceptos({ conceptos, personas, moneda, auto, onCambio, aviso }
                     {nombreCategoria(c.categoria)} · {quien(c.asignadoDefault)}{c.diaVencimiento ? ` · vence día ${c.diaVencimiento}` : ''}
                     {c.mesesActivos.length ? ` · ${c.mesesActivos.map(m => MESES_CORTO[m - 1]).join(', ')}` : ''}
                     {c.hasta ? ` · hasta ${fmtPeriodo(c.hasta)}` : ''}
+                    {c.fuente ? ' · monto automático' : ''}
                   </p>
                 </div>
                 <span className="num font-semibold">{c.montoRef != null ? dinero(c.montoRef, moneda) : '—'}</span>
@@ -267,6 +268,8 @@ function HojaConcepto({ valor, onCerrar, personas, moneda, auto, onGuardado, avi
 }) {
   const [f, setF] = useState<Partial<Concepto> & { montoTxt: string; diaTxt: string }>({ montoTxt: '', diaTxt: '' })
   const [confirmar, setConfirmar] = useState(false)
+  // Montos automáticos disponibles (cuotas que trae Mis gastos: hoy, la hipoteca)
+  const fuentes = useDatos<{ fuente: string; nombre: string; montoMes: number | null; actualizado: string }[]>('/api/fuentes').data ?? []
   useEffect(() => {
     if (valor) setF({ ...valor, montoTxt: valor.montoRef != null ? String(valor.montoRef) : '', diaTxt: valor.diaVencimiento ? String(valor.diaVencimiento) : '' })
     setConfirmar(false)
@@ -309,8 +312,18 @@ function HojaConcepto({ valor, onCerrar, personas, moneda, auto, onGuardado, avi
           </div>
           <p className="text-xs text-ink-3">{TIPOS.find(t => t.id === tipo)?.ayuda}</p>
         </div>
+        {tipo !== 'ocasional' && (fuentes.length > 0 || f.fuente) && (
+          <label className={labelCls}>De dónde sale el monto
+            <select id="co-fuente" className={inputCls} value={f.fuente ?? ''} onChange={e => setF({ ...f, fuente: e.target.value || null })}>
+              <option value="">Lo escribo yo (monto de referencia)</option>
+              {fuentes.map(x => <option key={x.fuente} value={x.fuente}>Automático: {x.nombre} (Mis gastos){x.montoMes != null ? ` · este mes ${dinero(x.montoMes, moneda)}` : ''}</option>)}
+              {f.fuente && !fuentes.some(x => x.fuente === f.fuente) && <option value={f.fuente}>Automático: {f.fuente} (sin datos aún)</option>}
+            </select>
+            {f.fuente && <span className="text-xs font-normal text-ink-3">Cada mes toma la cuota real del cronograma del banco, cuota doble incluida. Si un abono la cambia, los meses sin pagar se actualizan solos; lo ya pagado no se toca. El monto de abajo queda solo de respaldo.</span>}
+          </label>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          <label className={labelCls}>{tipo === 'variable' ? 'Monto aproximado' : 'Monto'} ({moneda})
+          <label className={labelCls}>{f.fuente ? 'Monto de respaldo' : tipo === 'variable' ? 'Monto aproximado' : 'Monto'} ({moneda})
             <input id="co-monto" inputMode="decimal" className={`${inputCls} num`} value={f.montoTxt} onChange={e => setF({ ...f, montoTxt: e.target.value })} placeholder="Opcional" />
           </label>
           <label className={labelCls}>Categoría

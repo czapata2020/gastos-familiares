@@ -86,8 +86,16 @@ export function leerConcepto(b: Record<string, unknown>) {
     mesesCuotaDoble: v.meses(b.mesesCuotaDoble),
     nota: v.texto(b.nota, 'Nota', 200, false),
     activo: b.activo !== false,
+    fuente: leerFuente(b.fuente),
     ...rangoMeses(b),
   }
+}
+
+/** Monto automático: null (a mano) o una fuente de Mis gastos, ej. "mis-gastos:hipoteca". */
+function leerFuente(f: unknown): string | null {
+  if (f === null || f === undefined || f === '') return null
+  if (typeof f !== 'string' || !/^mis-gastos:[a-z0-9-]{1,40}$/.test(f)) throw new ErrorValidacion('Fuente del monto no válida')
+  return f
 }
 
 function rangoMeses(b: Record<string, unknown>) {

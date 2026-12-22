@@ -10,7 +10,7 @@ const toConcepto = (r: Row): Concepto => ({
   id: r.id, nombre: r.nombre, categoria: r.categoria, tipo: r.tipo, montoRef: r.monto_ref,
   asignadoDefault: r.asignado_default, diaVencimiento: r.dia_vencimiento,
   mesesActivos: json(r.meses_activos), mesesCuotaDoble: json(r.meses_cuota_doble),
-  nota: r.nota, activo: r.activo === 1, desde: r.desde ?? null, hasta: r.hasta ?? null,
+  nota: r.nota, activo: r.activo === 1, desde: r.desde ?? null, hasta: r.hasta ?? null, fuente: r.fuente ?? null,
 })
 const toPago = (r: Row): Pago => ({
   id: r.id, conceptoId: r.concepto_id, nombre: r.nombre, categoria: r.categoria, tipo: r.tipo,
@@ -120,15 +120,15 @@ export function listConceptos(incluirInactivos = false): Concepto[] {
 export function guardarConcepto(c: Omit<Concepto, 'id'> & { id?: string }) {
   const id = c.id ?? uid('con')
   getDb().prepare(`INSERT INTO conceptos (id, nombre, categoria, tipo, monto_ref, asignado_default, dia_vencimiento,
-                     meses_activos, meses_cuota_doble, nota, activo, desde, hasta)
+                     meses_activos, meses_cuota_doble, nota, activo, desde, hasta, fuente)
                    VALUES (@id, @nombre, @categoria, @tipo, @montoRef, @asignadoDefault, @diaVencimiento,
-                     @mesesActivos, @mesesCuotaDoble, @nota, @activo, @desde, @hasta)
+                     @mesesActivos, @mesesCuotaDoble, @nota, @activo, @desde, @hasta, @fuente)
                    ON CONFLICT(id) DO UPDATE SET nombre=@nombre, categoria=@categoria, tipo=@tipo, monto_ref=@montoRef,
                      asignado_default=@asignadoDefault, dia_vencimiento=@diaVencimiento, meses_activos=@mesesActivos,
-                     meses_cuota_doble=@mesesCuotaDoble, nota=@nota, activo=@activo, desde=@desde, hasta=@hasta`)
+                     meses_cuota_doble=@mesesCuotaDoble, nota=@nota, activo=@activo, desde=@desde, hasta=@hasta, fuente=@fuente`)
     .run({
       ...c, id, nombre: c.nombre.trim(), montoRef: c.montoRef ?? null, diaVencimiento: c.diaVencimiento ?? null,
-      desde: c.desde ?? null, hasta: c.hasta ?? null,
+      desde: c.desde ?? null, hasta: c.hasta ?? null, fuente: c.fuente ?? null,
       mesesActivos: JSON.stringify(c.mesesActivos ?? []), mesesCuotaDoble: JSON.stringify(c.mesesCuotaDoble ?? []),
       nota: c.nota ?? '', activo: c.activo === false ? 0 : 1,
     })
@@ -275,9 +275,17 @@ export function registrarPendientes(anio: number, mes: number, origen: 'sugerido
 
 // ── Vistas compuestas ─────────────────────────────────────────────────────────
 
+/** Conceptos con monto automático: el monto del mes que trajo Mis gastos (si lo hay; si no, queda el de referencia). */
+function conMontoDelMes(conceptos: Concepto[], anio: number, mes: number): Concepto[] {
+  if (!conceptos.some(c => c.fuente)) return conceptos
+  const filas = getDb().prepare('SELECT fuente, monto FROM cuotas_externas WHERE anio = ? AND mes = ?').all(anio, mes) as Row[]
+  const porFuente = new Map(filas.map(r => [r.fuente as string, Number(r.monto)]))
+  return conceptos.map(c => (c.fuente && porFuente.has(c.fuente) ? { ...c, montoMes: porFuente.get(c.fuente)! } : c))
+}
+
 export function getEstadoMes(anio: number, mes: number): EstadoMes {
   const config = getConfig()
-  const conceptos = listConceptos(true)
+  const conceptos = conMontoDelMes(listConceptos(true), anio, mes)
   const pct1 = porcentajePersona1(repartoVigente(listRepartos(), anio, mes), config.monedaBase)
   const filas = armarFilas(conceptos.filter(c => c.activo || c.tipo !== 'ocasional'), listPagos(anio, mes), anio, mes)
   const { desvio: arrastre1, total: totalPrevio } = arrastreAnual(anio, mes, config.monedaBase)

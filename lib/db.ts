@@ -160,6 +160,19 @@ function agregarColumnas(db: Database.Database) {
   const con = columnas('conceptos')
   if (!con.has('desde')) db.exec('ALTER TABLE conceptos ADD COLUMN desde TEXT')   // YYYY-MM
   if (!con.has('hasta')) db.exec('ALTER TABLE conceptos ADD COLUMN hasta TEXT')   // YYYY-MM
+  if (!con.has('fuente')) db.exec('ALTER TABLE conceptos ADD COLUMN fuente TEXT')  // monto automático, ej. "mis-gastos:hipoteca"
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS cuotas_externas (     -- cuota de cada mes traída de Mis gastos (fuente de la verdad)
+      fuente      TEXT NOT NULL,                     -- "mis-gastos:hipoteca"
+      nombre      TEXT NOT NULL,
+      anio        INTEGER NOT NULL,
+      mes         INTEGER NOT NULL,
+      monto       REAL NOT NULL,
+      vence       TEXT,
+      estado      TEXT NOT NULL,                     -- pagada | proyectada
+      actualizado TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (fuente, anio, mes)
+    );`)
   if (!columnas('repartos').has('periodo')) db.exec("ALTER TABLE repartos ADD COLUMN periodo TEXT NOT NULL DEFAULT 'mensual'")
   if (!columnas('pagos').has('asignacion_manual')) {
     db.exec('ALTER TABLE pagos ADD COLUMN asignacion_manual INTEGER NOT NULL DEFAULT 0')

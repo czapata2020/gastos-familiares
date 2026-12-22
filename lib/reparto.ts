@@ -52,6 +52,7 @@ export function conceptoFinalizado(c: Concepto, hoy = new Date()): boolean {
 }
 
 export function montoSugerido(c: Concepto, mes: number): number | null {
+  if (c.montoMes != null) return c.montoMes           // automático: ya trae la cuota doble
   if (c.montoRef == null) return null
   return c.mesesCuotaDoble.includes(mes) ? c.montoRef * 2 : c.montoRef
 }
@@ -74,6 +75,7 @@ export function armarFilas(conceptos: Concepto[], pagos: Pago[], anio: number, m
       categoria: pago?.categoria ?? c.categoria,
       tipo: c.tipo,
       montoSugerido: montoSugerido(c, mes),
+      montoAutomatico: c.montoMes != null,
       esCuotaDoble: c.mesesCuotaDoble.includes(mes),
       diaVencimiento: c.diaVencimiento,
       asignacionSugerida: null,
@@ -84,7 +86,7 @@ export function armarFilas(conceptos: Concepto[], pagos: Pago[], anio: number, m
     const c = conceptos.find(x => x.id === p.conceptoId) ?? null
     filas.push({
       key: p.id, pago: p, concepto: c, nombre: p.nombre, categoria: p.categoria, tipo: p.tipo,
-      montoSugerido: null, esCuotaDoble: false, diaVencimiento: c?.diaVencimiento ?? null, asignacionSugerida: null,
+      montoSugerido: null, montoAutomatico: false, esCuotaDoble: false, diaVencimiento: c?.diaVencimiento ?? null, asignacionSugerida: null,
     })
   }
   const orden = { fijo: 0, variable: 1, ocasional: 2 }

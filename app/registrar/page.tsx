@@ -260,6 +260,7 @@ function FilaEditable({ f, anio, mes, personas, auto, onCambio, onError }: {
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             <PillEstado estado={estado} dia={f.diaVencimiento} />
             {f.esCuotaDoble && <span className="rounded-full bg-warn/10 px-2 py-0.5 text-[11px] font-bold text-warn">Cuota doble</span>}
+            {f.montoAutomatico && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent" title="El monto llega solo desde Mis gastos (cronograma del banco)">Monto automático</span>}
           </div>
         </div>
         <label className="sr-only" htmlFor={`m-${f.key}`}>Monto de {f.nombre}</label>
