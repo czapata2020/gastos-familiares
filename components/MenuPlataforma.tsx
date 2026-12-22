@@ -9,7 +9,7 @@ export type Seccion = "compartidas" | "inversiones" | "mis-gastos";
 const SECCIONES: { id: Seccion; larga: string; corta: string; url: string | null; color: string }[] = [
   { id: "compartidas", larga: "Cuentas compartidas", corta: "Compartidas", url: "https://app.cuentasclaras.stream", color: "#4cc3a8" },
   { id: "inversiones", larga: "Inversiones", corta: "Inversiones", url: "https://portafolio-inversiones.cuentasclaras.stream", color: "#4a90c0" },
-  { id: "mis-gastos", larga: "Mis gastos", corta: "Mis gastos", url: null, color: "#ed7d40" },   // aún no existe
+  { id: "mis-gastos", larga: "Mis gastos", corta: "Mis gastos", url: "https://mis-gastos.cuentasclaras.stream", color: "#ed7d40" },
 ];
 
 export function MenuPlataforma({ actual }: { actual: Seccion }) {
