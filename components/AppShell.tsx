@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { BarChart3, Home, ListChecks, Settings } from 'lucide-react'
 import Tutorial from './Tutorial'
 import { Marca } from './Logo'
+import { MenuPlataforma } from './MenuPlataforma'
 
 const NAV = [
   { href: '/', label: 'Inicio', icon: Home },
@@ -13,7 +14,7 @@ const NAV = [
   { href: '/ajustes', label: 'Ajustes', icon: Settings },
 ]
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+export default function AppShell({ children, conPlataforma = false }: { children: React.ReactNode; conPlataforma?: boolean }) {
   const pathname = usePathname()
   const p = useSearchParams().get('p')
   const q = p ? `?p=${p}` : ''
@@ -43,7 +44,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
       </aside>
 
-      <main className="mx-auto w-full max-w-3xl px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))] md:px-8 md:pb-12 md:pt-8"
+      {/* Barra de la plataforma: a la derecha del menú lateral en escritorio, arriba de todo en el celular */}
+      {conPlataforma && <MenuPlataforma actual="compartidas" />}
+      <main className={`mx-auto w-full max-w-3xl px-4 pb-28 ${conPlataforma ? 'pt-4' : 'pt-[max(1rem,env(safe-area-inset-top))]'} md:px-8 md:pb-12 md:pt-8`}
         style={{ paddingLeft: 'max(1rem, env(safe-area-inset-left))', paddingRight: 'max(1rem, env(safe-area-inset-right))' }}>
         {children}
       </main>

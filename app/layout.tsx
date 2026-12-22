@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Figtree } from 'next/font/google'
 import { Suspense } from 'react'
+import { headers } from 'next/headers'
 import './globals.css'
 import AppShell from '@/components/AppShell'
 
@@ -29,12 +30,18 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Quién ve la barra de la plataforma (Cuentas compartidas · Inversiones · Mis gastos): solo estos correos.
+// Rudy no la ve: solo tiene Cuentas claras. Sin la variable, nadie la ve.
+const PLATAFORMA = (process.env.PLATAFORMA_EMAILS ?? '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean)
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const email = (await headers()).get('x-user-email')?.toLowerCase() ?? ''
+  const conPlataforma = PLATAFORMA.includes(email)
   return (
     <html lang="es" className={`${display.variable} ${body.variable}`}>
       <body className="font-sans">
         <Suspense>
-          <AppShell>{children}</AppShell>
+          <AppShell conPlataforma={conPlataforma}>{children}</AppShell>
         </Suspense>
       </body>
     </html>

@@ -60,3 +60,29 @@ input, select, textarea { font-size: 16px; } /* evita el zoom automático de iOS
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Barra de la plataforma (igual en Cuentas claras: si cambias una, cambia la otra) ---------- */
+/* Siempre oscura, en el modo día y en el noche: es la capa común por encima de cada app. */
+.plataforma { background: #0b0e12; border-bottom: 1px solid #232830; color: #b8bec8;
+              padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+              font: 500 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.plataforma-in { display: flex; align-items: stretch; gap: 2px; height: 40px; max-width: 1440px; margin: 0 auto;
+                 overflow-x: auto; scrollbar-width: none; }
+.plataforma-in::-webkit-scrollbar { display: none; }
+.plataforma-item { display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; white-space: nowrap;
+                   color: inherit; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.plataforma-item::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--p-c); flex: none; }
+a.plataforma-item:hover { color: #ffffff; background: #151a21; }
+a.plataforma-item:focus-visible { outline: 2px solid var(--p-c); outline-offset: -2px; }
+.plataforma-item.activo { color: #ffffff; font-weight: 600; border-bottom-color: var(--p-c); }
+.plataforma-item.pronto { color: #7b828d; cursor: default; }
+.plataforma-item.pronto::before { opacity: .5; }
+.plataforma-item small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: #8a919c;
+                         border: 1px solid #2e343d; border-radius: 6px; padding: 3px 5px; }
+.plataforma-corta { display: none; }
+@media (max-width: 700px) {
+  .plataforma-in { gap: 0; }
+  .plataforma-item { padding: 0 9px; gap: 6px; }
+  .plataforma-larga { display: none; }
+  .plataforma-corta { display: inline; }
+}
